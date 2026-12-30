@@ -27,7 +27,7 @@ def test_recordings():
     all = ReliveRecordings(sample_recording)
     assert len(all.recordings) == 3
 
-    unreleased = ReliveRecordings(sample_recording).unreleased()
+    unreleased = all.unreleased([])
     assert len(unreleased) == 2
 
     assert unreleased[0].mp4 == "//cdn.c3voc.de/relive/rc3/11575/muxed.mp4"
@@ -35,6 +35,20 @@ def test_recordings():
     assert unreleased[0].thumbnail == "//cdn.c3voc.de/relive/rc3/11575/thumb.jpg"
     assert unreleased[0].get_thumb_url() == "https://cdn.c3voc.de/relive/rc3/11575/thumb.jpg"
     assert unreleased[0].room == "rC2"
+
+
+def test_unreleased_excludes_only_published_guids():
+    recordings = ReliveRecordings([
+        {'title': 'Talk', 'guid': 'published', 'mp4': 'a.mp4'},
+        {'title': 'Talk', 'guid': 'other', 'mp4': 'b.mp4'},
+        {'title': 'Empty', 'guid': '', 'mp4': 'c.mp4'},
+        {'title': 'Missing', 'mp4': 'd.mp4'},
+        {'title': 'Unplayable', 'guid': 'another'},
+    ])
+    events = [{'guid': 'published'}, {'guid': ''}, {'guid': None}, {}]
+
+    assert [rec.mp4 for rec in recordings.unreleased(events)] == [
+        'b.mp4', 'c.mp4', 'd.mp4']
 
 
 sample_index = getfile('relive_index.json')

@@ -32,13 +32,16 @@ class ReliveRecordings(object):
     def __init__(self, json):
         self.recordings = [ReliveRecording(el) for el in json]
 
-    def unreleased(self):
-        return list(filter(lambda rec: rec.mp4 != '', self.recordings))
+    def unreleased(self, events):
+        published = {event['guid'] for event in events if event.get('guid')}
+        return [rec for rec in self.recordings
+                if rec.mp4 and rec.guid not in published]
 
 
 class ReliveRecording(object):
     def __init__(self, json):
         self.duration = maybe_json(json, 'duration', 0)
+        self.guid = json.get('guid')
         self.mp4 = maybe_json(json, 'mp4', '')
         self.thumbnail = maybe_json(json, 'thumbnail', '')
         self.room = maybe_json(json, 'room', '')
