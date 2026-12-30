@@ -11,7 +11,8 @@ from xbmcplugin import (addDirectoryItem, addSortMethod, endOfDirectory,
     setResolvedUrl, setContent)
 
 from resources.lib import http, kodi, settings
-from resources.lib.helpers import maybe_json, calc_aspect, json_date_to_info
+from resources.lib.helpers import (browse_entries, maybe_json, calc_aspect,
+                                   json_date_to_info)
 
 plugin = routing.Plugin()
 
@@ -24,40 +25,31 @@ def show_dir(subdir=''):
     except http.FetchError:
         return
 
-    subdirs = set()
     if subdir == '':
-        depth = 0
-
         addDirectoryItem(plugin.handle, plugin.url_for(show_live),
                          ListItem('Live Streaming'), True)
-    else:
-        depth = len(subdir.split('/'))
 
-    for event in sorted(data, key=operator.itemgetter('title')):
-        top, down, children = split_pathname(event['slug'], depth)
+    folders, conferences = browse_entries(data, subdir)
+    for path, label in folders:
+        url = plugin.url_for(show_dir, subdir=path)
+        addDirectoryItem(plugin.handle, url, ListItem(label), True)
 
-        if top != subdir or down in subdirs:
-            continue
-        if children:
-            addDirectoryItem(plugin.handle, plugin.url_for(show_dir,
-                             subdir=build_path(top, down)),
-                             ListItem(down.title()), True)
-            subdirs.add(down)
-        else:
-            item = ListItem(event['title'])
-            item.setLabel2(event['acronym'])
-            item.setArt({'thumb': event['logo_url']})
+    for event in conferences:
+        item = ListItem(event['title'])
+        item.setLabel2(event['acronym'])
+        item.setArt({'thumb': event['logo_url']})
 
-            info = {
-                'plot': maybe_json(event, 'description', ''),
-            }
+        info = {
+            'plot': maybe_json(event, 'description', ''),
+        }
 
-            json_date_to_info(event, 'event_last_released_at', info)
+        json_date_to_info(event, 'event_last_released_at', info)
 
-            item.setInfo('video', info)
+        item.setInfo('video', info)
 
-            url = plugin.url_for(show_conference, conf=event['url'].rsplit('/', 1)[1])
-            addDirectoryItem(plugin.handle, url, item, True)
+        url = plugin.url_for(show_conference,
+                             conf=event['url'].rsplit('/', 1)[1])
+        addDirectoryItem(plugin.handle, url, item, True)
 
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_DATE)
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE)
@@ -241,24 +233,6 @@ def show_live():
 # FIXME: @plugin.cached()
 def get_index_data():
     return http.fetch_data('conferences')['conferences']
-
-
-def split_pathname(name, depth):
-    path = name.split('/')
-    top = '/'.join(path[0:depth])
-    if depth < len(path):
-        down = path[depth]
-    else:
-        down = None
-    children = len(path) - 1 > depth
-    return (top, down, children)
-
-
-def build_path(top, down):
-    if top == '':
-        return down
-    else:
-        return '/'.join((top, down))
 
 
 if __name__ == '__main__':
