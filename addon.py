@@ -2,6 +2,7 @@
 from __future__ import print_function, division, absolute_import
 
 import operator
+import re
 import sys
 
 import routing
@@ -14,6 +15,16 @@ from resources.lib import http, kodi, settings
 from resources.lib.helpers import maybe_json, calc_aspect, json_date_to_info
 
 plugin = routing.Plugin()
+
+
+def congress_sort_key(event):
+    _, folder, children = split_pathname(event['slug'], 1)
+    acronym = folder if children else event['acronym']
+    match = re.fullmatch(r'(\d+)c3(-.*)?', acronym or '', re.IGNORECASE)
+    if not match:
+        return 0, False, event['title']
+    companion = children or bool(match.group(2))
+    return -int(match.group(1)), companion, event['title']
 
 
 @plugin.route('/')
@@ -33,7 +44,11 @@ def show_dir(subdir=''):
     else:
         depth = len(subdir.split('/'))
 
-    for event in sorted(data, key=operator.itemgetter('title')):
+    key = operator.itemgetter('title')
+    if subdir == 'congress':
+        data = (e for e in data if e['slug'].startswith('congress/'))
+        key = congress_sort_key
+    for event in sorted(data, key=key):
         top, down, children = split_pathname(event['slug'], depth)
 
         if top != subdir or down in subdirs:
@@ -59,6 +74,8 @@ def show_dir(subdir=''):
             url = plugin.url_for(show_conference, conf=event['url'].rsplit('/', 1)[1])
             addDirectoryItem(plugin.handle, url, item, True)
 
+    if subdir == 'congress':
+        addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_UNSORTED)
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_DATE)
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE)
     endOfDirectory(plugin.handle)
