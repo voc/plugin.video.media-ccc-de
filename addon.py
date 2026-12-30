@@ -221,6 +221,8 @@ def show_live():
                     extra = ' (Translated %i)' % id if id > 1 else ' (Translated)'
                 talk_title = ' >> ' + room.current_talk_title if room.current_talk_title != '' else ''
                 item = ListItem(conference.name + ': ' + room.display + talk_title + extra)
+                if room.art:
+                    item.setArt(room.art)
                 item.setProperty('IsPlayable', 'true')
                 if stream.type == 'dash':
                     item.setMimeType('application/dash+xml')
