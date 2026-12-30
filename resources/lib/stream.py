@@ -37,6 +37,15 @@ class Room(object):
 
         self.current_talk_title = maybe_json(maybe_json(maybe_json(json, 'talks', {}), 'current', {}), 'title', '')
 
+    def stream_labels(self, conference, stream, index):
+        title = (self.current_talk_title or '').strip()
+        label = title or self.display
+        if stream.translated:
+            number = f' {index}' if index > 1 else ''
+            label += f' (Translated{number})'
+        context = f'{self.display}, {conference}' if title else conference
+        return label, context
+
     def streams_sorted(self, quality, format, dash=False, video=True):
         log('Requested quality %s and format %s' % (quality, format))
         typematch = ('video', 'dash') if video else ('audio', )
