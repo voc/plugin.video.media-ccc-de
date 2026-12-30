@@ -3,7 +3,7 @@ from __future__ import print_function, division, absolute_import
 
 import pytest
 
-from .stream import Streams
+from .stream import Room, Streams
 from .testdata import getfile
 
 
@@ -28,6 +28,24 @@ def test_rooms():
     assert len(c.rooms) == 3
     assert c.rooms[0].slug == "vortragssaal"
     assert c.rooms[0].display == u"Für die Glupscher: Vortragssaal"
+
+
+@pytest.mark.parametrize('current,label,context', [
+    ({'title': 'Opening'}, 'Opening', 'Main: Hall 1, Congress'),
+    (None, 'Main: Hall 1', 'Congress'),
+    ({'title': None}, 'Main: Hall 1', 'Congress'),
+    ({'title': '  '}, 'Main: Hall 1', 'Congress'),
+])
+def test_stream_labels(current, label, context):
+    data = SampleJson[1]['groups'][0]['rooms'][0]
+    room = Room(dict(data, display='Hall 1', talks={'current': current}),
+                'Main')
+    streams = room.streams_sorted('hd', 'mp4')
+    assert room.stream_labels('Congress', streams[0], 0) == (label, context)
+    assert room.stream_labels('Congress', streams[1], 1) == (
+        label + ' (Translated)', context)
+    assert room.stream_labels('Congress', streams[2], 2) == (
+        label + ' (Translated 2)', context)
 
 
 @pytest.mark.parametrize('quality,format,hd,dash', DATA)
