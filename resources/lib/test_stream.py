@@ -3,7 +3,7 @@ from __future__ import print_function, division, absolute_import
 
 import pytest
 
-from .stream import Streams
+from .stream import Room, Streams
 from .testdata import getfile
 
 
@@ -28,6 +28,20 @@ def test_rooms():
     assert len(c.rooms) == 3
     assert c.rooms[0].slug == "vortragssaal"
     assert c.rooms[0].display == u"Für die Glupscher: Vortragssaal"
+    assert c.rooms[0].art == {
+        'thumb': 'http://streaming.media.ccc.de/thumbs/s6.png'
+    }
+
+
+def test_room_art():
+    room = {'slug': 's1', 'display': 'Hall 1', 'streams': []}
+    assert Room(room).art == {}
+    thumb = 'https://cdn.c3voc.de/thumbnail/s1/thumb.jpeg'
+    poster = 'https://cdn.c3voc.de/thumbnail/s1/poster.jpeg'
+    room.update(thumb=None, poster=poster)
+    assert Room(room).art == {'poster': poster}
+    art = {'thumb': thumb, 'poster': poster}
+    assert Room(dict(room, **art)).art == art
 
 
 @pytest.mark.parametrize('quality,format,hd,dash', DATA)

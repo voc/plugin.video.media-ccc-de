@@ -32,6 +32,8 @@ class Room(object):
                     self.streams.append(Stream(urlname, urldata, stream))
         self.slug = json["slug"]
         self.display = json["display"]
+        self.art = {key: json[key] for key in ('thumb', 'poster')
+                    if json.get(key)}
         if len(group) > 0:
             self.display = group + ": " + self.display
 
