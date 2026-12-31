@@ -4,7 +4,7 @@
 
 | Name                             |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |--------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
-| addon.py                         |      170 |      170 |       52 |        0 |      0% |     2-265 |
+| addon.py                         |      172 |      172 |       54 |        0 |      0% |     2-267 |
 | resources/\_\_init\_\_.py        |        0 |        0 |        0 |        0 |    100% |           |
 | resources/lib/\_\_init\_\_.py    |        0 |        0 |        0 |        0 |    100% |           |
 | resources/lib/gui.py             |       21 |        0 |        2 |        1 |     96% |   21-\>25 |
@@ -14,13 +14,13 @@
 | resources/lib/recording.py       |       31 |        3 |        2 |        1 |     88% |36, 43, 46 |
 | resources/lib/relive.py          |       34 |        2 |        0 |        0 |     94% |       6-7 |
 | resources/lib/settings.py        |       16 |       16 |        2 |        0 |      0% |      2-28 |
-| resources/lib/stream.py          |       45 |        1 |       16 |        2 |     95% |30-\>29, 35-\>38, 62 |
+| resources/lib/stream.py          |       46 |        1 |       16 |        1 |     97% |30-\>29, 64 |
 | resources/lib/test\_gui.py       |       14 |        0 |        0 |        0 |    100% |           |
 | resources/lib/test\_recording.py |       24 |        0 |        0 |        0 |    100% |           |
 | resources/lib/test\_relive.py    |       28 |        0 |        0 |        0 |    100% |           |
-| resources/lib/test\_stream.py    |       75 |        0 |        2 |        0 |    100% |           |
+| resources/lib/test\_stream.py    |       85 |        0 |        2 |        0 |    100% |           |
 | resources/lib/testdata.py        |        7 |        0 |        0 |        0 |    100% |           |
-| **TOTAL**                        |  **580** |  **262** |   **98** |    **5** | **52%** |           |
+| **TOTAL**                        |  **593** |  **264** |  **100** |    **4** | **52%** |           |
 
 
 ## Setup coverage badge
