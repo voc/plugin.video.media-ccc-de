@@ -144,14 +144,13 @@ def show_relive(conf):
     try:
         relive = http.fetch_relive_index().by_conference(conf)
         data = http.fetch_relive_recordings(relive.get_url())
+        conference = http.fetch_data('conferences/' + conf)
     except http.FetchError:
         return
 
     setContent(plugin.handle, 'movies')
 
-    data = data.unreleased()
-
-    for recording in data:
+    for recording in data.unreleased(conference['events']):
         item = ListItem(recording.title)
         item.setArt({'thumb':  recording.get_thumb_url()})
         item.setProperty('IsPlayable', 'true')
