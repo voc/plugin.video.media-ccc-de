@@ -2,6 +2,26 @@
 from __future__ import print_function, division, absolute_import
 
 
+def browse_entries(data, subdir):
+    prefix = subdir + '/' if subdir else ''
+    folders = {}
+    conferences = []
+    for event in data:
+        slug = event['slug']
+        if not slug.startswith(prefix):
+            continue
+        name, separator, _ = slug[len(prefix):].partition('/')
+        if separator:
+            acronym = name.lower() in ('ccc', 'gpn')
+            folders[prefix + name] = name.upper() if acronym else name.title()
+        else:
+            conferences.append(event)
+
+    conferences.sort(key=lambda event: event['title'])
+    by_label = sorted(folders.items(), key=lambda item: item[1].casefold())
+    return by_label, conferences
+
+
 def user_preference_sorter(prefer_quality, prefer_format, prefer_dash=False):
     def do_sort(obj):
         prio = 0
