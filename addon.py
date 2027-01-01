@@ -6,12 +6,13 @@ import sys
 
 import routing
 import xbmcplugin
+from xbmc import Actor, VideoStreamDetail
 from xbmcgui import ListItem
 from xbmcplugin import (addDirectoryItem, addSortMethod, endOfDirectory,
     setResolvedUrl, setContent)
 
 from resources.lib import http, kodi, settings
-from resources.lib.helpers import maybe_json, calc_aspect, json_date_to_info
+from resources.lib.helpers import maybe_json, calc_aspect
 
 plugin = routing.Plugin()
 
@@ -48,13 +49,9 @@ def show_dir(subdir=''):
             item.setLabel2(event['acronym'])
             item.setArt({'thumb': event['logo_url']})
 
-            info = {
-                'plot': maybe_json(event, 'description', ''),
-            }
-
-            json_date_to_info(event, 'event_last_released_at', info)
-
-            item.setInfo('video', info)
+            tag = item.getVideoInfoTag()
+            tag.setPlot(event.get('description') or '')
+            kodi.set_video_date(item, tag, event.get('event_last_released_at'))
 
             url = plugin.url_for(show_conference, conf=event['url'].rsplit('/', 1)[1])
             addDirectoryItem(plugin.handle, url, item, True)
@@ -97,30 +94,28 @@ def show_conference(conf):
         )
         item.setProperty('IsPlayable', 'true')
 
-        info = {
-            'cast': maybe_json(event, 'persons', []),
-            'credits': ", ".join(maybe_json(event, 'persons', [])),
-            'genre': " / ".join(maybe_json(event, 'tags', [])),
-            'plot': maybe_json(event, 'description', ''),
-            'tagline': maybe_json(event, 'subtitle', ''),
-            'playcount': maybe_json(event, 'view_count', 0),
-            'duration': maybe_json(event, 'length', 0),
-            'dateadded': maybe_json(event, 'date', ''),
-            'mediatype': 'video',
-        }
-        json_date_to_info(event, 'date', info)
-        if maybe_json(event, 'release_date', ''):
-            json_date_to_info(event, 'release_date', info)
-            info['premiered'] = maybe_json(event, 'date', '')
-        item.setInfo('video', info)
+        tag = item.getVideoInfoTag()
+        persons = event.get('persons') or []
+        length = event.get('length') or 0
+        tag.setCast([Actor(name) for name in persons])
+        if persons:
+            tag.setWriters([', '.join(persons)])
+        tag.setGenres(event.get('tags') or [])
+        tag.setPlot(event.get('description') or '')
+        tag.setTagLine(event.get('subtitle') or '')
+        tag.setPlaycount(event.get('view_count') or 0)
+        tag.setDuration(length)
+        tag.setMediaType('video')
 
-        streamInfo = {}
-        length = maybe_json(event, 'length', 0)
-        if length > 0:
-            streamInfo['duration'] = length
-        if aspect:
-            streamInfo['aspect'] = aspect
-        item.addStreamInfo('video', streamInfo)
+        release_date = event.get('release_date')
+        event_date = event.get('date')
+        if release_date and event_date:
+            tag.setPremiered(event_date)
+        if not kodi.set_video_date(item, tag, release_date):
+            kodi.set_video_date(item, tag, event_date)
+
+        tag.addVideoStream(VideoStreamDetail(
+            duration=max(0, length), aspect=aspect or 0.0))
 
         url = plugin.url_for(resolve_event,
                              event=event['url'].rsplit('/', 1)[1])
@@ -156,13 +151,9 @@ def show_relive(conf):
         item.setArt({'thumb':  recording.get_thumb_url()})
         item.setProperty('IsPlayable', 'true')
 
-        item.setInfo('video', {
-            'plot': recording.room,
-        })
-
-        item.addStreamInfo('video', {
-            'duration': recording.duration
-        })
+        tag = item.getVideoInfoTag()
+        tag.setPlot(recording.room or '')
+        tag.addVideoStream(VideoStreamDetail(duration=recording.duration or 0))
 
         addDirectoryItem(plugin.handle, recording.get_video_url(), item, False)
 
