@@ -103,7 +103,7 @@ def show_conference(conf):
             'genre': " / ".join(maybe_json(event, 'tags', [])),
             'plot': maybe_json(event, 'description', ''),
             'tagline': maybe_json(event, 'subtitle', ''),
-            'playcount': maybe_json(event, 'view_count', 0),
+            'count': maybe_json(event, 'view_count', 0),
             'duration': maybe_json(event, 'length', 0),
             'dateadded': maybe_json(event, 'date', ''),
             'mediatype': 'video',
@@ -132,7 +132,7 @@ def show_conference(conf):
         addDirectoryItem(plugin.handle, url, relive_item, True)
 
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE)
-    addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_PLAYCOUNT)
+    addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_PROGRAM_COUNT)
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_DATE)
     addSortMethod(plugin.handle, xbmcplugin.SORT_METHOD_VIDEO_RUNTIME)
     endOfDirectory(plugin.handle)
