@@ -42,6 +42,19 @@ def fetch_recordings(event):
     return Recordings(req)
 
 
+def existing_urls(urls):
+    # The API also lists subtitles which were never published (404)
+    return [url for url in urls if url_exists(url)]
+
+
+def url_exists(url):
+    try:
+        return requests.head(url, allow_redirects=True, timeout=5).ok
+    except requests.RequestException as e:
+        gui.info('Can\'t check %s: %s' % (url, e))
+        return False
+
+
 def fetch_live():
     try:
         req = requests.get(LIVE_URL)

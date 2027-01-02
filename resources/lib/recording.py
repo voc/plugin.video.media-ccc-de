@@ -19,6 +19,9 @@ class Recordings(object):
         log(str(want))
         return want
 
+    def subtitle_urls(self):
+        return [rec.url for rec in self.recordings if rec.is_subtitle()]
+
 
 class Recording(object):
     def __init__(self, json):
@@ -44,3 +47,6 @@ class Recording(object):
 
     def is_audio(self):
         return self.type == 'audio'
+
+    def is_subtitle(self):
+        return self.mime in ('text/vtt', 'application/x-subrip')

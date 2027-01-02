@@ -28,6 +28,19 @@ def test_minimal_broken_json():
     assert len(preferred.languages) == 1
 
 
+def test_subtitle_urls():
+    r = Recordings({'recordings': [
+        {'mime_type': 'video/mp4', 'recording_url': 'talk.mp4'},
+        {'mime_type': 'text/vtt', 'recording_url': 'talk-eng.vtt'},
+        {'mime_type': 'application/x-subrip', 'recording_url': 'talk-deu.srt'},
+    ]})
+    assert r.subtitle_urls() == ['talk-eng.vtt', 'talk-deu.srt']
+
+
+def test_no_subtitles():
+    assert Recordings(MinimalBrokenJson).subtitle_urls() == []
+
+
 # From https://api.media.ccc.de/public/events/2893
 SampleJson = getfile('recording_full.json')
 MinimalBrokenJson = getfile('recording_minimal.json')

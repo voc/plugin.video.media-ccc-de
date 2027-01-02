@@ -186,7 +186,9 @@ def resolve_event(event, quality=None, format=None):
 
     if len(want) > 0:
         http.count_view(event, want[0].url)
-        setResolvedUrl(plugin.handle, True, ListItem(path=want[0].url, offscreen=True))
+        item = ListItem(path=want[0].url, offscreen=True)
+        item.setSubtitles(http.existing_urls(data.subtitle_urls()))
+        setResolvedUrl(plugin.handle, True, item)
 
 
 @plugin.route('/live')
